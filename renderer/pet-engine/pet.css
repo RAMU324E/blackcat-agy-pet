@@ -48,25 +48,26 @@ html, body {
 /* Refined matte-obsidian speech bubble matching Antigravity dark surface */
 .pet-bubble {
   position: absolute;
-  left: 50%;
-  top: 10px;
-  transform: translateX(-50%) translateY(6px) scale(0.97);
+  left: auto;
+  right: 8px;
+  top: 8px;
+  transform: translateY(6px) scale(0.97);
   width: max-content;
-  max-width: calc(100% - 16px);
-  min-width: 88px;
-  padding: 8px 12px 9px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(28, 30, 39, 0.97), rgba(18, 20, 26, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  max-width: 186px;
+  min-width: 78px;
+  padding: 6px 10px 7px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(26, 28, 36, 0.94), rgba(18, 20, 26, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.52),
-    0 10px 26px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  color: #e9ecf5;
-  font-size: 11.5px;
+    0 0 0 1px rgba(0, 0, 0, 0.48),
+    0 8px 20px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: #e6eaf4;
+  font-size: 11px;
   font-weight: 400;
-  line-height: 1.54;
-  letter-spacing: 0.015em;
+  line-height: 1.46;
+  letter-spacing: 0.01em;
   text-align: left;
   text-wrap: pretty;
   word-break: break-word;
@@ -131,27 +132,32 @@ html, body {
 
 .pet-bubble.visible {
   opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
+  transform: translateY(0) scale(1);
 }
 
-/* Side-edge peek bubble: pops cleanly to the left of her peeking head */
+/* Side-edge peek bubble: stays in the narrow right-margin lane above her peeking head so it never covers chat content */
 .pet-bubble.side-mode {
-  left: 8px;
-  top: 52%;
-  max-width: calc(100% - 134px);
-  transform: translateY(-50%) translateX(6px) scale(0.97);
+  left: auto;
+  right: 6px;
+  top: auto;
+  bottom: 57%;
+  max-width: 146px;
+  transform: translateY(6px) scale(0.97);
 }
 
 .pet-bubble.side-mode.visible {
-  transform: translateY(-50%) translateX(0) scale(1);
+  transform: translateY(0) scale(1);
 }
 
 .pet-bubble.side-mode .pet-bubble-tail {
-  display: none;
+  display: block;
+  left: auto;
+  right: 34px;
+  transform: none;
 }
 
 .pet-bubble.side-mode .pet-bubble-tail-right {
-  display: block;
+  display: none;
 }
 
 /* Yield gracefully when quota detail card is open */
@@ -185,31 +191,37 @@ html, body {
   transform: translateY(0);
 }
 
-/* Compact bottom quota pill */
+/* Compact right-aligned bottom quota pill — stays clear of the AGY input bar */
 .pet-quota-pill {
   position: absolute;
-  left: 50%;
-  bottom: 4px;
-  transform: translateX(-50%);
-  height: 23px;
-  padding: 0 10px;
+  left: auto;
+  right: 8px;
+  bottom: 6px;
+  transform: none;
+  height: 21px;
+  padding: 0 8px;
   border-radius: 999px;
-  background: rgba(18, 20, 26, 0.95);
+  background: rgba(18, 20, 26, 0.93);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.5),
-    0 4px 14px rgba(0, 0, 0, 0.45);
+    0 0 0 1px rgba(0, 0, 0, 0.48),
+    0 3px 12px rgba(0, 0, 0, 0.42);
   color: #cfd6e8;
-  font-size: 10.5px;
+  font-size: 10px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   display: none;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   white-space: nowrap;
   cursor: pointer;
   z-index: 26;
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.pet-stage.side-mode .pet-quota-pill {
+  right: 6px;
+  bottom: 10px;
 }
 
 .pet-quota-pill.visible {
@@ -219,13 +231,18 @@ html, body {
 .pet-quota-pill:hover {
   background: rgba(25, 28, 36, 0.98);
   border-color: rgba(255, 255, 255, 0.22);
-  transform: translateX(-50%) translateY(-1px);
+  transform: translateY(-1px);
 }
 
 #qp-text {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 4px;
+}
+
+.q-slash {
+  color: rgba(255, 255, 255, 0.24);
+  font-weight: 400;
 }
 
 .q-pair {
@@ -280,23 +297,24 @@ html, body {
   color: #fda4af;
 }
 
-/* Expandable quota & telemetry card */
+/* Expandable compact quota & telemetry card — sits cleanly above the pet without covering her */
 .pet-quota-card {
   position: absolute;
-  left: 50%;
-  top: 8px;
-  transform: translateX(-50%) translateY(-6px) scale(0.97);
-  width: calc(100% - 16px);
-  padding: 9px 11px 8px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(24, 26, 35, 0.97), rgba(16, 18, 24, 0.98));
+  left: auto;
+  right: 6px;
+  top: 6px;
+  transform: translateY(-5px) scale(0.97);
+  width: 196px;
+  padding: 7px 9px 6px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(24, 26, 35, 0.96), rgba(16, 18, 24, 0.98));
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.54),
-    0 12px 30px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 0 0 1px rgba(0, 0, 0, 0.52),
+    0 10px 26px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   color: #e6eaf4;
-  font-size: 11px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   opacity: 0;
   pointer-events: none;
@@ -307,22 +325,22 @@ html, body {
 .pet-quota-card.visible {
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(-50%) translateY(0) scale(1);
+  transform: translateY(0) scale(1);
 }
 
 .qc-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 7px;
-  gap: 6px;
+  margin-bottom: 5px;
+  gap: 4px;
 }
 
 .qc-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #e8ecf7;
   letter-spacing: 0.01em;
@@ -331,7 +349,7 @@ html, body {
 .qc-actions {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .qc-icon-btn {
@@ -339,9 +357,9 @@ html, body {
   border: none;
   background: transparent;
   color: #8f9bb4;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -368,36 +386,38 @@ html, body {
 .qc-groups {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .qc-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .qc-group-name {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
   color: #939eb6;
   letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
 .qc-row {
   display: grid;
-  grid-template-columns: 22px 1fr 30px auto;
+  grid-template-columns: 18px 1fr 27px auto;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  line-height: 1.25;
 }
 
 .qc-win {
-  font-size: 10px;
+  font-size: 9.5px;
   color: #8a94ac;
 }
 
 .qc-bar {
-  height: 5px;
+  height: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
@@ -420,7 +440,7 @@ html, body {
 
 .qc-pct {
   text-align: right;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   color: #e8ecf7;
 }
@@ -434,21 +454,21 @@ html, body {
 }
 
 .qc-reset {
-  font-size: 9.5px;
+  font-size: 9px;
   color: #7c869e;
-  min-width: 34px;
+  min-width: 28px;
   text-align: right;
 }
 
 .qc-foot {
-  margin-top: 7px;
-  padding-top: 6px;
+  margin-top: 5px;
+  padding-top: 5px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 10px;
+  gap: 6px;
+  font-size: 9.5px;
   color: #8590a8;
 }
 

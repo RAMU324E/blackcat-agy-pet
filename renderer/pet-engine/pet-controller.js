@@ -103,7 +103,9 @@ export class CatgirlPet {
       sideMode: false,
       sidePeek: 1,
       sideEdgeX: 280,
-      sideCenterY: 200,
+      sideCenterY: 240,
+      quotaOpen: false,
+      quotaYield: 0,
       pawNudge: 0,
       expr: { base: 1, smug: 0, happy: 0, focus: 0, shock: 0, blink: 0, talk: 0 },
       wantFace: 'base',
@@ -268,6 +270,10 @@ export class CatgirlPet {
     this.resize();
   }
 
+  setQuotaOpen(open) {
+    this.st.quotaOpen = !!open;
+  }
+
   setSideMode(enabled) {
     const next = !!enabled;
     this.st.sideMode = next;
@@ -318,7 +324,7 @@ export class CatgirlPet {
     const s = this.spriteScale();
     const SIDE = this.rig.SIDE;
     this.st.sideEdgeX = w - Math.max(10, Math.round(30 * s));
-    this.st.sideCenterY = h * 0.56;
+    this.st.sideCenterY = h * 0.65;
     if (this.st.sideMode) {
       this.st.piv = [SIDE.centerX, SIDE.edge];
       this.st.P[0] = this.st.sideEdgeX;
@@ -335,9 +341,10 @@ export class CatgirlPet {
       const baseH = Math.min(this.st.h * 1.15, this.st.w * 1.05);
       return clamp(baseH * this.config.scale, 180, Math.max(240, this.st.h * 1.4));
     }
-    // Fit nicely inside the red box (~220..265px tall at scale 1.0)
+    // Fit nicely inside the red box (~220..265px tall at scale 1.0); yield slightly when quota card is expanded in stand mode
     const maxByBox = Math.min(this.st.h * 0.7, this.st.w * 1.15);
-    return clamp(maxByBox * this.config.scale, 120, Math.max(180, this.st.h - 70));
+    const yieldScale = 1 - 0.16 * (this.st.quotaYield || 0);
+    return clamp(maxByBox * this.config.scale * yieldScale, 120, Math.max(180, this.st.h - 70));
   }
 
   spriteScale() {
@@ -1054,19 +1061,20 @@ export class CatgirlPet {
       : clamp(st.rot + st.rotV * dt, -0.45, 0.45);
 
     // Anchor screen position P
+    st.quotaYield = lerp(st.quotaYield || 0, !st.sideMode && st.quotaOpen ? 1 : 0, Math.min(1, dt * 10));
     if (st.sideMode) {
       const s = this.spriteScale();
       const SIDE = this.rig.SIDE;
       st.sideEdgeX = st.w - Math.max(10, Math.round(30 * s));
-      st.sideCenterY = st.h * 0.56;
+      st.sideCenterY = st.h * 0.65;
       const hideDist = (SIDE.edge - SIDE.ears) * s * (1 - st.sidePeek);
       const hopPull = st.hopY * 0.3;
       st.P[0] = lerp(st.P[0], st.sideEdgeX + hideDist + hopPull, Math.min(1, dt * 12));
       st.P[1] = lerp(st.P[1], st.sideCenterY, Math.min(1, dt * 14));
     } else {
-      const anchorFrac = this.mode === 'embedded' ? 0.5 : 0.52;
+      const anchorFrac = this.mode === 'embedded' ? 0.5 : 0.54;
       const baseX = st.w * anchorFrac + st.hopX;
-      const baseY = st.groundY + st.hopY - (st.dragging ? 12 : 0);
+      const baseY = st.groundY + st.hopY - (st.dragging ? 12 : 0) + (st.quotaYield || 0) * 6;
       st.P[0] = lerp(st.P[0], baseX, Math.min(1, dt * 14));
       st.P[1] = lerp(st.P[1], baseY, Math.min(1, dt * 20));
     }

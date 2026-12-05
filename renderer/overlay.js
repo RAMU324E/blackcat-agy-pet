@@ -62,6 +62,7 @@ function syncQuotaVisibility() {
   quotaCardEl.classList.toggle('visible', showCard);
   stageEl.classList.toggle('quota-open', showCard);
   qcCloseBtn.style.display = mode === 'always' ? 'none' : 'inline-flex';
+  pet?.setQuotaOpen?.(showCard);
 }
 
 function setCardOpen(next, autoCloseMs = 0) {
@@ -94,18 +95,25 @@ function renderQuota(q) {
     const g = q.primary;
     const h5 = g.h5?.pct;
     const wk = g.weekly?.pct;
-    const parts = [`<span class="q-label">${escapeHtml(g.shortLabel)}</span>`];
-    if (typeof h5 === 'number') {
-      parts.push(`<span class="q-sep"></span><span class="q-pair"><span class="q-label">5h</span><span class="q-val ${levelClass(h5)}">${h5}%</span></span>`);
-    }
-    if (typeof wk === 'number') {
-      parts.push(`<span class="q-sep"></span><span class="q-pair"><span class="q-label">周</span><span class="q-val ${levelClass(wk)}">${wk}%</span></span>`);
+    const shortTag = g.id === 'gemini' ? 'G' : g.id === 'claude' ? 'C' : (g.shortLabel || 'M').slice(0, 1).toUpperCase();
+    const parts = [`<span class="q-label">${escapeHtml(shortTag)}</span>`];
+    if (typeof h5 === 'number' && typeof wk === 'number') {
+      parts.push(
+        `<span class="q-val ${levelClass(h5)}">${h5}%</span><span class="q-slash">/</span><span class="q-val ${levelClass(wk)}">${wk}%</span>`,
+      );
+    } else if (typeof h5 === 'number') {
+      parts.push(`<span class="q-val ${levelClass(h5)}">${h5}%</span>`);
+    } else if (typeof wk === 'number') {
+      parts.push(`<span class="q-val ${levelClass(wk)}">${wk}%</span>`);
     }
     qpTextEl.innerHTML = parts.join('');
+    quotaPillEl.title = `${g.shortLabel}  5h ${h5 ?? '--'}% / 周 ${wk ?? '--'}%（点击展开详情）`;
   } else if (q.error) {
-    qpTextEl.textContent = '额度获取失败';
+    qpTextEl.textContent = '额度异常';
+    quotaPillEl.title = `额度读取失败: ${q.error}`;
   } else {
-    qpTextEl.textContent = '额度同步中';
+    qpTextEl.textContent = '同步中';
+    quotaPillEl.title = '额度同步中';
   }
 
   if (q.ok && Array.isArray(q.groups) && q.groups.length > 0) {

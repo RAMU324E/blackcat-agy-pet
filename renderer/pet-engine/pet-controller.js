@@ -665,8 +665,14 @@ export class CatgirlPet {
     };
 
     this.setRenderPaused = (paused) => {
-      this._paused = !!paused;
+      const next = !!paused;
+      if (this._paused === next) return;
+      this._paused = next;
       if (this._paused) {
+        if (this._raf) {
+          cancelAnimationFrame(this._raf);
+          this._raf = 0;
+        }
         this.st.ptrOver = false;
         this.st.hoverGlow = 0;
         if (this.gfx && !this.gfx.gl.isContextLost()) {
@@ -675,6 +681,11 @@ export class CatgirlPet {
           gl.clear(gl.COLOR_BUFFER_BIT);
         }
         this.fxCtx?.clearRect(0, 0, this.st.w, this.st.h);
+      } else if (!this._disposed && !this._raf) {
+        const now = performance.now();
+        this._lastTs = now;
+        this._lastRenderTs = 0;
+        this._raf = requestAnimationFrame((ts) => this._loop(ts));
       }
     };
 
@@ -878,11 +889,27 @@ export class CatgirlPet {
   // --- Main Simulation & Render Loop ---
 
   _loop(now) {
-    if (this._disposed) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - this._lastTs) / 1000));
-    this._lastTs = now;
+    if (this._disposed || this._paused) {
+      this._raf = 0;
+      return;
+    }
 
-    if (!this._paused) {
+    // Adaptive FPS cap prevents high-refresh (144Hz+) monitors from saturating the GPU compositor
+    // with transparent DWM readbacks while keeping active animations crisp and smooth.
+    const st = this.st;
+    const lowActivity =
+      !st.dragging &&
+      !st.ptrOver &&
+      st.workState === 'idle' &&
+      st.t >= st.bubbleUntil &&
+      st.pat < 0.05 &&
+      (st.asleep || st.idleSec > 12);
+    const minFrameMs = lowActivity ? 66 : 24; // ~15fps sleeping/idle, ~40fps active
+
+    if (!this._lastRenderTs || now - this._lastRenderTs >= minFrameMs) {
+      const dt = Math.min(0.08, Math.max(0.001, (now - this._lastTs) / 1000));
+      this._lastTs = now;
+      this._lastRenderTs = now;
       this._update(dt);
       this._render();
     }

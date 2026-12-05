@@ -15,7 +15,7 @@ try {
 
 const path = require('node:path');
 const http = require('node:http');
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, shell } = electronApi;
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, shell, powerMonitor } = electronApi;
 const { AgyWindowTracker } = require('./window-tracker.cjs');
 
 const SERVER_URL = process.env.PET_SERVER_URL || 'http://127.0.0.1:17342';
@@ -413,10 +413,11 @@ async function createPetWindow() {
     y: initBounds.y,
     width: initBounds.width,
     height: initBounds.height,
-    title: 'agy-catgirl-pet',
+    title: '',
     transparent: true,
     backgroundColor: '#00000000',
     frame: false,
+    thickFrame: false,
     hasShadow: false,
     resizable: false,
     minimizable: false,
@@ -430,13 +431,37 @@ async function createPetWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      backgroundThrottling: false,
+      backgroundThrottling: true,
     },
   });
 
+  // Prevent HTML <title> from repopulating the native Win32 caption text
+  win.on('page-title-updated', (e) => e.preventDefault());
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setSkipTaskbar(true);
   win.setIgnoreMouseEvents(true, { forward: true });
+
+  win.on('blur', () => {
+    if (dragging) stopDragLoop();
+  });
+
+  win.on('unresponsive', () => {
+    if (!win || win.isDestroyed()) return;
+    stopDragLoop();
+    try {
+      win.webContents.reloadIgnoringCache();
+    } catch {}
+  });
+
+  win.webContents.on('render-process-gone', () => {
+    if (!win || win.isDestroyed()) return;
+    stopDragLoop();
+    setTimeout(() => {
+      if (win && !win.isDestroyed()) {
+        win.loadURL(`${SERVER_URL}/overlay`).catch(() => {});
+      }
+    }, 600);
+  });
 
   win.webContents.on('console-message', (event) => {
     if (event && event.level === 'error') {
@@ -631,6 +656,29 @@ ipcMain.on('pet:open-context-menu', () => {
   menu.popup({ window: win });
 });
 
+let recreateTimer = null;
+function scheduleRecoverWindow() {
+  if (recreateTimer) return;
+  recreateTimer = setTimeout(async () => {
+    recreateTimer = null;
+    try {
+      stopDragLoop();
+      if (win && !win.isDestroyed()) {
+        const old = win;
+        win = null;
+        old.destroy();
+      }
+      await createPetWindow();
+    } catch {}
+  }, 700);
+}
+
+app.on('child-process-gone', (_e, details) => {
+  if (details && details.type === 'GPU') {
+    scheduleRecoverWindow();
+  }
+});
+
 app.whenReady().then(async () => {
   createTray();
   tracker = new AgyWindowTracker();
@@ -640,6 +688,20 @@ app.whenReady().then(async () => {
   });
   tracker.start();
   await createPetWindow();
+
+  const onWake = () => {
+    setTimeout(() => {
+      if (!win || win.isDestroyed()) {
+        scheduleRecoverWindow();
+        return;
+      }
+      win.setAlwaysOnTop(true, 'screen-saver');
+      win.setSkipTaskbar(true);
+      syncWindowPositionAndVisibility();
+    }, 800);
+  };
+  powerMonitor.on('resume', onWake);
+  powerMonitor.on('unlock-screen', onWake);
 });
 
 app.on('before-quit', () => {

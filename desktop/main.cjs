@@ -414,6 +414,7 @@ async function createPetWindow() {
     width: initBounds.width,
     height: initBounds.height,
     title: '',
+    type: 'toolbar',
     transparent: true,
     backgroundColor: '#00000000',
     frame: false,
@@ -504,7 +505,7 @@ async function createPetWindow() {
       lastSentLy = ly;
       win.webContents.send('pet:cursor', { x: lx, y: ly });
     }
-  }, 45);
+  }, 75);
 
   // Periodic config sync from server (handles edits made inside AGY Aux Pane!)
   const cfgSync = setInterval(async () => {

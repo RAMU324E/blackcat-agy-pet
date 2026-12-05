@@ -1,7 +1,7 @@
 'use strict';
 // Lightweight Windows Win32 tracker for Antigravity's visible desktop window bounds.
-// Uses standard Windows Desktop Window Manager APIs (DwmGetWindowAttribute / GetForegroundWindow)
-// so the transparent pet window stays snugly anchored in Antigravity's bottom-right corner.
+// Uses native QueryFullProcessImageName + PID cache (no per-poll .NET Process allocations)
+// and DwmGetWindowAttribute / GetForegroundWindow so CPU overhead stays near 0%.
 
 const { spawn } = require('node:child_process');
 const { EventEmitter } = require('node:events');
@@ -10,8 +10,8 @@ const PS_SCRIPT = `
 $ErrorActionPreference = 'SilentlyContinue'
 Add-Type @"
 using System;
+using System.Collections.Generic;
 using System.Text;
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 public static class AgyWinTrack {
@@ -29,8 +29,43 @@ public static class AgyWinTrack {
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hWnd);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attr, out RECT rect, int size);
+    [DllImport("kernel32.dll", SetLastError = true)] public static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll", SetLastError = true)] public static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern bool QueryFullProcessImageName(IntPtr hProcess, int flags, StringBuilder exeName, ref int size);
+
+    private static readonly Dictionary<uint, bool> PidCache = new Dictionary<uint, bool>();
+    private static int PollCount = 0;
+
+    private static bool IsAntigravityPid(uint pid) {
+        bool cached;
+        if (PidCache.TryGetValue(pid, out cached)) return cached;
+        bool match = false;
+        IntPtr hProc = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION
+        if (hProc != IntPtr.Zero) {
+            try {
+                var sb = new StringBuilder(260);
+                int len = sb.Capacity;
+                if (QueryFullProcessImageName(hProc, 0, sb, ref len)) {
+                    string full = sb.ToString();
+                    int slash = full.LastIndexOf('\\\\');
+                    string exe = slash >= 0 ? full.Substring(slash + 1) : full;
+                    match = exe.IndexOf("antigravity", StringComparison.OrdinalIgnoreCase) >= 0
+                         && exe.IndexOf("uninstall", StringComparison.OrdinalIgnoreCase) < 0;
+                }
+            } finally {
+                CloseHandle(hProc);
+            }
+        }
+        if (PidCache.Count > 512) PidCache.Clear();
+        PidCache[pid] = match;
+        return match;
+    }
 
     public static string Poll(uint selfPid) {
+        PollCount++;
+        if (PollCount % 120 == 0) PidCache.Clear(); // refresh PID table ~every 40s to avoid stale reused PIDs
+
         IntPtr fg = GetForegroundWindow();
         uint fgPid = 0;
         if (fg != IntPtr.Zero) GetWindowThreadProcessId(fg, out fgPid);
@@ -38,22 +73,18 @@ public static class AgyWinTrack {
         IntPtr bestHwnd = IntPtr.Zero;
         long bestArea = -1;
         bool agyIsFg = false;
+        var titleBuf = new StringBuilder(128);
 
         EnumWindows((hWnd, lParam) => {
             if (!IsWindowVisible(hWnd)) return true;
             uint pid = 0;
             GetWindowThreadProcessId(hWnd, out pid);
             if (pid == 0 || pid == selfPid) return true;
+            if (!IsAntigravityPid(pid)) return true;
 
-            string pname = "";
-            try { pname = Process.GetProcessById((int)pid).ProcessName; } catch { return true; }
-            if (pname.IndexOf("uninstall", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-            var sb = new StringBuilder(256);
-            GetWindowText(hWnd, sb, 256);
-            string title = sb.ToString();
-
-            bool match = pname.IndexOf("antigravity", StringComparison.OrdinalIgnoreCase) >= 0;
-            if (!match) return true;
+            titleBuf.Length = 0;
+            GetWindowText(hWnd, titleBuf, titleBuf.Capacity);
+            string title = titleBuf.ToString();
             if (title.IndexOf("agy-catgirl-pet", StringComparison.OrdinalIgnoreCase) >= 0
                 || title.IndexOf("blackcat-agy-pet", StringComparison.OrdinalIgnoreCase) >= 0) return true;
 
@@ -117,7 +148,7 @@ while ($true) {
         [Console]::Out.Flush()
         $last = $line
     }
-    Start-Sleep -Milliseconds 220
+    Start-Sleep -Milliseconds 320
 }
 `;
 

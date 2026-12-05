@@ -48,12 +48,12 @@ html, body {
 /* Refined matte-obsidian speech bubble matching Antigravity dark surface */
 .pet-bubble {
   position: absolute;
-  left: auto;
-  right: 8px;
-  top: 8px;
-  transform: translateY(6px) scale(0.97);
+  left: 54%;
+  top: auto;
+  bottom: 67%;
+  transform: translateX(-50%) translateY(6px) scale(0.97);
   width: max-content;
-  max-width: 186px;
+  max-width: 196px;
   min-width: 78px;
   padding: 6px 10px 7px;
   border-radius: 11px;
@@ -132,7 +132,7 @@ html, body {
 
 .pet-bubble.visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
 /* Side-edge peek bubble: stays in the narrow right-margin lane above her peeking head so it never covers chat content */

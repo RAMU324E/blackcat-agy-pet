@@ -1,0 +1,13 @@
+{
+  "name": "blackcat-agy-pet",
+  "displayName": "黑猫 AGY 桌宠",
+  "version": "1.0.0",
+  "description": "Antigravity 黑猫异色瞳桌面宠物：WebGL2 软变形与弹簧物理活立绘、6 套高清重绘表情、90° 侧边探头、哑光深灰极简气泡、静默额度胶囊，以及 Windows 贴附与拖拽稳定性增强。",
+  "logo": "assets/pet-custom/cat_avatar.png",
+  "author": {
+    "name": "RAMU324E",
+    "url": "https://github.com/RAMU324E"
+  },
+  "homepage": "https://github.com/RAMU324E/blackcat-agy-pet",
+  "repository": "https://github.com/RAMU324E/blackcat-agy-pet"
+}

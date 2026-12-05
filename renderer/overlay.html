@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>agy-catgirl-pet</title>
+  <link rel="stylesheet" href="/renderer/pet-engine/pet.css" />
+</head>
+<body>
+  <div id="pet-stage" class="pet-stage">
+    <div id="pet-bubble" class="pet-bubble">
+      <div class="pet-bubble-inner">
+        <span class="pet-bubble-dot" aria-hidden="true"></span>
+        <span id="pet-bubble-text"></span>
+      </div>
+      <svg class="pet-bubble-tail" viewBox="0 0 14 8" aria-hidden="true">
+        <path d="M1 0 L7 7 L13 0 Z" fill="#12141a" />
+        <path d="M1.2 0 L7 6.8 L12.8 0" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1" stroke-linejoin="round" />
+      </svg>
+      <svg class="pet-bubble-tail-right" viewBox="0 0 8 14" aria-hidden="true">
+        <path d="M0 1 L7 7 L0 13 Z" fill="#12141a" />
+        <path d="M0 1.2 L6.8 7 L0 12.8" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div id="pet-quota-card" class="pet-quota-card" role="dialog" aria-label="Antigravity 额度统计">
+      <div class="qc-head">
+        <div class="qc-title">
+          <span id="qc-head-dot" class="q-dot"></span>
+          <span>Antigravity 额度</span>
+        </div>
+        <div class="qc-actions">
+          <button id="qc-refresh" class="qc-icon-btn" title="刷新额度" type="button">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.65" />
+              <path d="M13.5 2.5v3h-3" />
+            </svg>
+          </button>
+          <button id="qc-close" class="qc-icon-btn" title="收起" type="button">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="qc-groups" class="qc-groups">
+        <div class="qc-empty">正在获取额度数据...</div>
+      </div>
+      <div class="qc-foot">
+        <span id="qc-session">对话 0  工具 0</span>
+        <span id="qc-updated">同步中</span>
+      </div>
+    </div>
+
+    <canvas id="pet-gl" class="pet-canvas"></canvas>
+    <canvas id="pet-fx" class="pet-canvas"></canvas>
+    <video id="pet-video" class="pet-video" muted playsinline></video>
+    <div id="pet-badge" class="pet-badge"></div>
+
+    <button id="pet-quota-pill" class="pet-quota-pill" type="button" title="点击展开或收起额度详情">
+      <span id="qp-dot" class="q-dot muted"></span>
+      <span id="qp-text">额度同步中</span>
+    </button>
+  </div>
+  <script type="module" src="/renderer/overlay.js"></script>
+</body>
+</html>

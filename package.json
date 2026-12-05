@@ -1,0 +1,22 @@
+{
+  "name": "blackcat-agy-pet",
+  "version": "1.0.0",
+  "description": "Antigravity 黑猫异色瞳桌宠：WebGL2 软变形活立绘、6 套高清重绘表情、双皮肤切换、90° 侧边探头、极简深灰气泡与静默额度胶囊（基于 agy-catgirl-pet 二次定制）",
+  "license": "MIT",
+  "author": "RAMU324E (based on agy-catgirl-pet by Elainadesne)",
+  "homepage": "https://github.com/RAMU324E/blackcat-agy-pet",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RAMU324E/blackcat-agy-pet.git"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "desktop": "node scripts/launch-desktop.mjs",
+    "build:assets": "python tools/build_assets.py",
+    "install:agy": "powershell -ExecutionPolicy Bypass -File scripts/install-agy-plugin.ps1"
+  },
+  "dependencies": {
+    "electron": "^35.0.0"
+  }
+}

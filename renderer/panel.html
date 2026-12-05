@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGY 猫娘桌宠控制台</title>
+  <link rel="stylesheet" href="/renderer/pet-engine/pet.css" />
+  <style>
+    html, body {
+      overflow-y: auto;
+      background: radial-gradient(circle at 20% 0%, #1d2240 0%, #101322 55%, #0c0e19 100%);
+      color: #e8eeff;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(24, 28, 52, 0.72);
+      border: 1px solid rgba(132, 168, 255, 0.25);
+    }
+    .header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .header-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .header-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-sub {
+      font-size: 11.5px;
+      color: #9ba9d4;
+      margin-top: 2px;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(114, 198, 255, 0.16);
+      border: 1px solid rgba(114, 198, 255, 0.36);
+      color: #9ce0ff;
+      white-space: nowrap;
+    }
+    .pill.off {
+      background: rgba(255, 130, 158, 0.14);
+      border-color: rgba(255, 130, 158, 0.35);
+      color: #ffadc0;
+    }
+    .stage-card {
+      position: relative;
+      height: 310px;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 82%, rgba(126, 108, 255, 0.22), transparent 62%),
+        linear-gradient(180deg, rgba(20, 24, 46, 0.92), rgba(13, 16, 30, 0.96));
+      border: 1px solid rgba(136, 174, 255, 0.26);
+      overflow: hidden;
+    }
+    .stage-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      font-size: 11px;
+      color: rgba(196, 210, 255, 0.62);
+      pointer-events: none;
+      z-index: 12;
+    }
+    .card {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(22, 26, 48, 0.68);
+      border: 1px solid rgba(132, 168, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #a9beff;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button.ui-btn {
+      appearance: none;
+      border: 1px solid rgba(138, 174, 255, 0.3);
+      background: rgba(102, 134, 240, 0.14);
+      color: #edf3ff;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+    button.ui-btn:hover {
+      background: rgba(118, 152, 255, 0.26);
+      border-color: rgba(160, 194, 255, 0.55);
+    }
+    button.ui-btn:active {
+      transform: scale(0.97);
+    }
+    button.ui-btn.primary {
+      background: linear-gradient(135deg, rgba(96, 156, 255, 0.36), rgba(154, 102, 255, 0.36));
+      border-color: rgba(164, 198, 255, 0.55);
+    }
+    button.ui-btn.active {
+      background: rgba(104, 194, 255, 0.28);
+      border-color: #7cd4ff;
+      color: #ffffff;
+    }
+    input[type="range"] {
+      width: 150px;
+      accent-color: #88b8ff;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #88b8ff;
+      cursor: pointer;
+    }
+    .say-bar {
+      display: flex;
+      gap: 6px;
+    }
+    .say-bar input[type="text"] {
+      flex: 1;
+      background: rgba(10, 12, 24, 0.72);
+      border: 1px solid rgba(136, 174, 255, 0.28);
+      border-radius: 9px;
+      padding: 7px 10px;
+      color: #eef3ff;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .say-bar input[type="text"]:focus {
+      border-color: rgba(152, 200, 255, 0.7);
+    }
+    .log-list {
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      font-family: Consolas, "Segoe UI", monospace;
+    }
+    .log-item {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(12, 14, 28, 0.6);
+      color: #b8c6ef;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .log-item .t {
+      color: #7382b0;
+      flex-shrink: 0;
+    }
+    .quota-panel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quota-panel-group {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(14, 16, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .quota-panel-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ba5bc;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <img id="header-avatar" src="/assets/pet-custom/cat_avatar.png" alt="AGY 猫娘" />
+      <div class="header-meta">
+        <div class="header-title">
+          <span>AGY 吐槽猫娘桌宠</span>
+          <span id="desktop-pill" class="pill off">桌面窗检测中</span>
+        </div>
+        <div class="header-sub">WebGL2 软变形活立绘 / 默认贴附 AGY 右下角</div>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div id="pet-stage" class="pet-stage">
+        <div id="pet-bubble" class="pet-bubble">
+          <div class="pet-bubble-inner">
+            <span class="pet-bubble-dot" aria-hidden="true"></span>
+            <span id="pet-bubble-text"></span>
+          </div>
+          <svg class="pet-bubble-tail" viewBox="0 0 14 8" aria-hidden="true">
+            <path d="M1 0 L7 7 L13 0 Z" fill="#12141a" />
+            <path d="M1.2 0 L7 6.8 L12.8 0" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1" stroke-linejoin="round" />
+          </svg>
+          <svg class="pet-bubble-tail-right" viewBox="0 0 8 14" aria-hidden="true">
+            <path d="M0 1 L7 7 L0 13 Z" fill="#12141a" />
+            <path d="M0 1.2 L6.8 7 L0 12.8" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <canvas id="pet-gl" class="pet-canvas"></canvas>
+        <canvas id="pet-fx" class="pet-canvas"></canvas>
+        <video id="pet-video" class="pet-video" muted playsinline></video>
+        <div id="pet-badge" class="pet-badge"></div>
+      </div>
+      <div class="stage-hint">左键戳她 / 在头顶来回蹭摸头 / 双击蹦跶</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="card-title">Antigravity 额度监控</div>
+        <button id="btn-quota-refresh" class="ui-btn">刷新额度</button>
+      </div>
+      <div id="panel-quota-list" class="quota-panel-list">
+        <div class="qc-empty">正在读取额度数据...</div>
+      </div>
+      <div class="quota-panel-meta">
+        <span id="panel-quota-session">对话 0  工具 0</span>
+        <span id="panel-quota-updated">同步中</span>
+      </div>
+      <div class="row">
+        <span>浮窗显示方式</span>
+        <div class="btn-row">
+          <button class="ui-btn" data-qmode="pill">底部胶囊</button>
+          <button class="ui-btn" data-qmode="click">点头展开</button>
+          <button class="ui-btn" data-qmode="always">常驻卡片</button>
+          <button class="ui-btn" data-qmode="off">隐藏</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>胶囊关注模型</span>
+        <div class="btn-row">
+          <button class="ui-btn" data-qfocus="auto">自动</button>
+          <button class="ui-btn" data-qfocus="gemini">Gemini</button>
+          <button class="ui-btn" data-qfocus="claude">Claude/GPT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">右下角透明悬浮窗</div>
+      <div class="btn-row">
+        <button id="btn-start" class="ui-btn primary">启动右下角悬浮窗</button>
+        <button id="btn-restart" class="ui-btn">重启悬浮窗</button>
+        <button id="btn-stop" class="ui-btn">关闭悬浮窗</button>
+      </div>
+      <div class="row">
+        <span>定位模式</span>
+        <div class="btn-row">
+          <button id="mode-attach" class="ui-btn">贴附 AGY 右下角</button>
+          <button id="mode-desktop" class="ui-btn">全桌面置顶</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>站姿 / 侧边探头</span>
+        <div class="btn-row">
+          <button class="ui-btn" data-pose="stand">全身站立</button>
+          <button class="ui-btn" data-pose="auto">侧边智能</button>
+          <button class="ui-btn" data-pose="ears">只露耳朵</button>
+          <button class="ui-btn" data-pose="head">常驻探头</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-reset-pos" class="ui-btn">复位到默认位置</button>
+      </div>
+      <div id="desktop-err" style="font-size:11.5px;color:#ff9eb8;display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">外观与互动偏好</div>
+      <div class="row">
+        <span>猫娘形象</span>
+        <div class="btn-row">
+          <button class="ui-btn" data-skin="custom">自定义异色瞳</button>
+          <button class="ui-btn" data-skin="classic">原版立绘</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>体型缩放 (<b id="scale-val">100%</b>)</span>
+        <input id="scale-range" type="range" min="0.65" max="1.5" step="0.05" value="1.0" />
+      </div>
+      <label class="row">
+        <span>开启吐槽台词气泡</span>
+        <input id="chk-speech" type="checkbox" checked />
+      </label>
+      <label class="row">
+        <span>空闲时偶尔冷吐槽 / 说梦话</span>
+        <input id="chk-ambient" type="checkbox" checked />
+      </label>
+      <label class="row">
+        <span>开启弹簧动效与眼神跟随</span>
+        <input id="chk-motion" type="checkbox" checked />
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="card-title">动作与 AGY 联动试演</div>
+      <div class="btn-grid">
+        <button class="ui-btn" data-ev="greet">上线打卡</button>
+        <button class="ui-btn" data-ev="thinking">思考冒泡</button>
+        <button class="ui-btn" data-ev="tool_cmd">敲终端</button>
+        <button class="ui-btn" data-ev="tool_edit">改代码</button>
+        <button class="ui-btn" data-ev="error">报错炸毛</button>
+        <button class="ui-btn" data-ev="done">任务完工</button>
+        <button class="ui-btn" data-ev="sleep">打盹睡觉</button>
+        <button class="ui-btn" data-ev="wake">戳醒猫娘</button>
+        <button class="ui-btn" data-ev="idle">恢复待机</button>
+      </div>
+      <div class="say-bar">
+        <input id="say-input" type="text" placeholder="让她说一句自定义吐槽……" />
+        <button id="btn-say" class="ui-btn primary">发话</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">AGY Hooks 实时事件流</div>
+      <div id="event-log" class="log-list">
+        <div class="log-item"><span>等待 AGY 会话事件…</span><span class="t">--:--:--</span></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/renderer/panel.js"></script>
+</body>
+</html>

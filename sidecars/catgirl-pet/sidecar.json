@@ -1,0 +1,20 @@
+{
+  "command": "node",
+  "args": [
+    "../../server/index.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "黑猫桌宠",
+  "description": "Antigravity 黑猫异色瞳桌宠后台服务：自动拉起贴附在 AGY 右下角的透明桌面黑猫，并提供侧边控制、双皮肤切换与静默额度面板。",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "黑猫桌宠",
+    "views": [
+      {
+        "path": "/panel",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "黑猫桌宠"
+      }
+    ]
+  }
+}
